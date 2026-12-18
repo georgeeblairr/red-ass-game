@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RED ASS — Retro Arcade Football</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="arcade-room">
+    <div class="cabinet">
+      <!-- Top Marquee -->
+      <header class="marquee">
+        <div class="marquee-lights" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="marquee-title">
+          <span class="badge-year">1994 ARCADE</span>
+          <h1>RED ASS</h1>
+          <span class="badge-sub">VOLLEY &amp; HEADER EDITION</span>
+        </div>
+        <div class="marquee-controls">
+          <button id="btn-sound" class="bezel-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">SFX: ON</button>
+          <button id="btn-crt" class="bezel-btn" title="Toggle CRT Scanlines (C)" aria-label="Toggle CRT Scanlines">CRT: ON</button>
+          <button id="btn-help" class="bezel-btn" title="Rules & Controls (H)" aria-label="Show Rules">RULES</button>
+        </div>
+      </header>
+
+      <!-- CRT Screen Frame -->
+      <main class="screen-bezel">
+        <div class="screen-wrap crt-on" id="screen-wrap">
+          <canvas id="game-canvas" width="480" height="360"></canvas>
+          <div class="crt-overlay" aria-hidden="true"></div>
+
+          <!-- Title / Difficulty Overlay -->
+          <div id="overlay-title" class="screen-overlay visible">
+            <div class="title-card">
+              <div class="pixel-ball-icon" aria-hidden="true">⚽</div>
+              <div class="title-logo">RED ASS</div>
+              <div class="title-tagline">CROSS IT • VOLLEY IT • DON'T MISS!</div>
+
+              <div class="rules-mini">
+                <span><strong>GOAL</strong> = KEEPER -1 LIFE</span>
+                <span><strong>SAVE</strong> = SHOOT AGAIN</span>
+                <span><strong>MISS</strong> = YOU'RE IN GOAL!</span>
+              </div>
+
+              <div class="difficulty-section">
+                <div class="section-label">SELECT AI DIFFICULTY</div>
+                <div class="diff-grid" id="diff-grid">
+                  <button class="diff-btn" data-diff="easy">
+                    <span class="diff-name">EASY</span>
+                    <span class="diff-sub">SUNDAY LEAGUE</span>
+                    <span class="diff-stars">★☆☆</span>
+                  </button>
+                  <button class="diff-btn selected" data-diff="medium">
+                    <span class="diff-name">MEDIUM</span>
+                    <span class="diff-sub">COUNTY CUP</span>
+                    <span class="diff-stars">★★☆</span>
+                  </button>
+                  <button class="diff-btn" data-diff="hard">
+                    <span class="diff-name">HARD</span>
+                    <span class="diff-sub">ARCADE PRO</span>
+                    <span class="diff-stars">★★★</span>
+                  </button>
+                </div>
+              </div>
+
+              <button id="btn-start" class="arcade-cta">PRESS START / SPACE</button>
+              <div class="credit-line">3 LIVES EACH • FIRST TO 0 LOSES</div>
+            </div>
+          </div>
+
+          <!-- Game Over / Victory Overlay -->
+          <div id="overlay-gameover" class="screen-overlay">
+            <div class="gameover-card">
+              <div id="go-badge" class="go-badge">VICTORY!</div>
+              <div id="go-title" class="go-title">YOU WIN!</div>
+              <div id="go-subtitle" class="go-subtitle">CPU LOST ALL 3 LIVES</div>
+              <div id="go-forfeit" class="go-forfeit">FORFEIT: DIRECT HIT ON CPU'S BUM!</div>
+
+              <div class="stats-grid">
+                <div class="stat-box">
+                  <div class="stat-label">GOALS</div>
+                  <div class="stat-val" id="stat-goals">0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">SAVES</div>
+                  <div class="stat-val" id="stat-saves">0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">PERFECT HITS</div>
+                  <div class="stat-val" id="stat-perfect">0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">DIFFICULTY</div>
+                  <div class="stat-val" id="stat-diff">MEDIUM</div>
+                </div>
+              </div>
+
+              <div class="go-actions">
+                <button id="btn-rematch" class="arcade-cta">REMATCH (SPACE)</button>
+                <button id="btn-menu" class="arcade-secondary">MAIN MENU</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rules Modal Overlay -->
+          <div id="overlay-help" class="screen-overlay">
+            <div class="help-card">
+              <div class="help-title">HOW TO PLAY RED ASS</div>
+              <ul class="help-list">
+                <li><strong>1. CROSS FROM CORNER:</strong> Press <code>SPACE</code> to lock the <b>UP/DOWN</b> arrow (height &amp; distance), then press <code>SPACE</code> on the <b>LEFT/RIGHT</b> arrow (direction). Hit <b>GREEN</b> for a pinpoint cross!</li>
+                <li><strong>2. VOLLEY OR HEADER:</strong> As the ball flies in, hit <code>SPACE</code> in the <b>GREEN</b> center of the timing bar! High crosses = Headers, low/mid crosses = Volleys.</li>
+                <li><strong>3. AIM THE SHOT:</strong> Lock the sweeping aim arrow in <b>GREEN</b> (corners) to beat the keeper. <b>RED</b> = wide miss!</li>
+                <li><strong>4. RED ASS RULES:</strong> Score = Keeper loses 1 life. Saved = Shoot again. Miss = You go in goal!</li>
+                <li><strong>5. PLAYING KEEPER:</strong> Use <code>LEFT</code> / <code>RIGHT</code> arrow keys to move along the line, and press <code>SPACE</code> while moving to <b>DIVE</b> in that direction! Survive until the AI misses to get back out of goal.</li>
+                <li><strong>6. RED ASS FORFEIT:</strong> The first to lose 3 lives lines up on the goal line facing backwards! The winner takes a <b>first-person penalty shot</b> using the arrows &amp; timing bar to smack them right in the bum!</li>
+              </ul>
+              <button id="btn-close-help" class="arcade-cta">GOT IT! (ESC)</button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Bottom Control Deck -->
+      <footer class="control-deck">
+        <div class="deck-status">
+          <span class="phase-pill" id="hud-phase">READY</span>
+          <span class="prompt-text" id="hud-prompt">PRESS SPACE OR CLICK START TO PLAY</span>
+        </div>
+        <div class="deck-keys">
+          <span class="key-hint"><kbd>LEFT</kbd><kbd>RIGHT</kbd> MOVE KEEPER</span>
+          <span class="key-hint"><kbd>SPACE</kbd> ACTION / DIVE</span>
+          <span class="key-hint"><kbd>R</kbd> RESTART</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>
